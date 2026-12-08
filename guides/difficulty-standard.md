@@ -10,8 +10,9 @@
 - `taskNature` 说明这是状态型管道、恢复任务、对账任务或其他真实困难问题。
 - `boundaries` 至少 3 项，每项包含 `name`、`kind`、`source`、`promptAnchor`、`failureIfBroken`。
 - `kind` 只能是 `ingest`、`processing`、`persistence`、`publication`、`recovery`、`accounting`、
-  `authorization`、`downstream`、`training`、`inference`、`evaluation`、`kernel`、`indexing`。
-  其中至少 2 个独立责任边界要来自除 `processing` 之外的十二类，类型不能相同。
+  `authorization`、`downstream`、`training`、`inference`、`evaluation`、`kernel`、`indexing`、
+  `parsing`、`codec`、`storage`、`calibration`。
+  其中至少 2 个独立责任边界要来自除 `processing` 之外的十六类，类型不能相同。
 - 每条 `source` 都必须真实存在，且这些边界至少要引用 2 个不同源码文件。
 - 每个 `promptAnchor` 必须是题面原句；`failureIfBroken` 必须写清业务后果。
 - `stateTransition` 必须写清开始状态、完成状态和可观察信号。
@@ -79,7 +80,7 @@ H3 还必须填写 `signals.designTradeoff.decisionContract`，schema 固定为
    阻断发布、恢复或改变结论，并带出必须同时守住的不变量。多个来源共同进入一个新模块、最后汇到同一个页面，
    不自动构成多模块整合。
 2. 关键设计取舍：互相冲突的业务约束要求选择事实来源、事务/分区边界、版本策略、补偿或回滚方式。
-3. 复杂技术关注点：数值稳定性与低精度误差（`numerical-stability`）、训练推理一致与防数据泄漏（`train-serve-skew`）、可复现与断点续训（`determinism-reproducibility`）、流式延迟与长序列/缓存边界（`streaming-latency-accuracy`）、分布偏移与冷启动退化（`distribution-drift`），以及并发、幂等、失败恢复、迁移兼容、权限/租户、容量、离线合并、失效重算、对账、迟到数据或 Schema 演进。
+3. 复杂技术关注点：流式任意切分等价（`streaming-chunk-equivalence`）、无提示统计不变量（`statistical-invariants`）、性能与峰值内存红线（`perf-memory-budget`）、畸形字节流对抗编解码与崩溃恢复（`adversarial-codec-crash`）、数值稳定性与低精度误差（`numerical-stability`）、训练推理一致与防数据泄漏（`train-serve-skew`）、可复现与断点续训（`determinism-reproducibility`）、流式延迟与长序列/缓存边界（`streaming-latency-accuracy`）、分布偏移与冷启动退化（`distribution-drift`），以及并发、幂等、失败恢复、迁移兼容、权限/租户、容量、离线合并、失效重算、对账、迟到数据或 Schema 演进。
 
 声明 H2 多模块整合时，`signals.multiModule.moduleEdges` 至少要有两条上下游依赖，连接至少三个已有模块或数据所有者。
 每条边要说明上游改变了什么事实、下游为何必须重新处理，并给出题面原句和两个真实源码文件；
